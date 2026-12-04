@@ -1,0 +1,76 @@
+{
+  "_comment": "Pure Fusion workload preset for a VMware ESXi Tier-1 VMFS datastore. Provisions 1 volume with parameterized environment tag, FlashArray-X storage class, QoS limits (15,000 IOPS / 500 MiB/s), and 4-hour snapshots retained for 7 days.",
+  "context": {
+    "name": "flasharray1"
+  },
+  "name": "fleet1:VMwareTier1Datastore",
+  "description": "Tier-1 VMware ESXi datastore with QoS and 4-hour snapshots retained for 7 days.",
+  "revision": 1,
+  "workload_type": "VMware",
+  "parameters": [
+    {
+      "name": "environment",
+      "type": "string",
+      "metadata": {
+        "description": "Target environment for the VMware datastore"
+      },
+      "constraints": {
+        "string": {
+          "allowed_values": ["Production", "Staging", "DevTest"]
+        }
+      }
+    }
+  ],
+  "workload_tags": [
+    {
+      "key": "application",
+      "value": "vmware-esxi",
+      "copyable": "true",
+      "namespace": "default"
+    },
+    {
+      "key": "environment",
+      "value": "{{ parameters.environment }}",
+      "copyable": "true",
+      "namespace": "default"
+    }
+  ],
+  "placement_configurations": [
+    {
+      "name": "tier1-placement",
+      "storage_class": {
+        "name": "flasharray-x",
+        "id": "",
+        "resource_type": "storage-classes"
+      },
+      "qos_configurations": ["tier1-qos"]
+    }
+  ],
+  "volume_configurations": [
+    {
+      "name": "vmfs-ds",
+      "count": "1",
+      "provisioned_size": "1099511627776",
+      "placement_configurations": ["tier1-placement"],
+      "snapshot_configurations": ["snap-4hours-7days"]
+    }
+  ],
+  "snapshot_configurations": [
+    {
+      "name": "snap-4hours-7days",
+      "rules": [
+        {
+          "every": "14400000",
+          "keep_for": "604800000"
+        }
+      ]
+    }
+  ],
+  "qos_configurations": [
+    {
+      "name": "tier1-qos",
+      "iops_limit": "15000",
+      "bandwidth_limit": "524288000"
+    }
+  ]
+}
